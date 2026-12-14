@@ -22,7 +22,7 @@ Play anywhere — even offline
 Full-rules backgammon: bot, same phone, online rooms, or two phones with no internet.
 
 ## Promotional text (App Store, ≤170 chars)
-Real backgammon with the doubling cube and match play. Beat the bot, pass the phone, play online with a room code — or pair two phones on a plane with no internet at all.
+Real backgammon with the doubling cube and match play. Beat the bot, pass the phone, play online with a room code, or play the phone next to you on a plane over Bluetooth.
 
 ## Description
 Backgammon the way it's actually played: full rules, the doubling cube, Crawford rule, gammons and backgammons, match play to 1, 3, 5 or 7 points — and four ways to play.
@@ -37,7 +37,7 @@ PLAY ONLINE
 Create a room, share the six-letter code (or a link, or a QR code) and play a friend anywhere. No account, no sign-up, no ads.
 
 NEARBY — NO INTERNET
-On a plane? One phone turns on its hotspot, the other joins it, scan each other's code and play — completely offline.
+On a plane? Turn on Bluetooth (it's allowed in flight mode). One phone hosts a table, the other taps it and you're playing: no internet, no hotspot, no codes. iPhone and Android play each other. Drop out of range for a moment and the game picks up where it was.
 
 THE DETAILS
 • Tap to see legal moves or drag your checkers
@@ -58,7 +58,8 @@ First release.
 ## Privacy
 Policy URL: https://backgammon.liveformstudios.com/privacy
 App Store "App Privacy" questionnaire: **Data Not Collected** (no data is collected from this app).
-Google Play "Data safety": No data collected, no data shared. App does not use encryption for
+Google Play "Data safety": No data collected, no data shared. (The app asks for the Android "Nearby devices"
+permission to play over Bluetooth; it is declared as not used for location.) App does not use encryption for
 anything other than standard network transport plus encrypting messages between players.
 
 ## Screenshots to take (see RELEASE.md for sizes)
@@ -66,5 +67,5 @@ anything other than standard network transport plus encrypting messages between 
 2. Opening-roll choice dialog ("Play 6-1 / Roll again")
 3. Game-over screen with a Natasha or Noah line 👑
 4. Play Online room screen with code + QR
-5. Nearby pairing screen with the code
+5. Nearby screen with a table in the list ("Natasha · Join ›"), Bluetooth on, flight mode on
 6. Landscape board on a phone

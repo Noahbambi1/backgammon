@@ -414,3 +414,28 @@ html[data-chips="metal"] { /* brushed gold & silver */
   .sb-pips { display: inline; }
   .gamebar { align-items: center; }
 }
+
+/* ---- Nearby over Bluetooth ---- */
+.ble-box { display: flex; flex-direction: column; gap: 10px; }
+.ble-status { background: var(--panel); border: 1px solid var(--bad); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; line-height: 1.4; }
+.tables-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.radar { width: 10px; height: 10px; border-radius: 50%; background: var(--good); animation: pulse 1.2s ease-in-out infinite; }
+.tables { display: flex; flex-direction: column; gap: 8px; min-height: 52px; }
+.tables .empty { color: var(--muted); font-size: 14px; padding: 14px 4px; text-align: center; border: 1px dashed rgba(255,255,255,.15); border-radius: var(--radius); }
+.table-btn { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.table-btn .tn { flex: 1; font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-btn .sig { color: var(--muted); font-size: 12px; }
+.table-btn .go { color: var(--accent); font-weight: 700; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+.host-opts { color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 12px; }
+.host-opts[open] { padding-bottom: 4px; }
+.host-opts summary { cursor: pointer; padding: 4px 0; }
+.host-opts > label { margin-top: 12px; }
+.btn.linkish { background: transparent; border-color: transparent; color: var(--muted); text-decoration: underline; font-size: 14px; }
+.beacon { position: relative; width: 140px; height: 140px; margin: 18px auto 6px; display: grid; place-items: center; }
+.beacon b { font-size: 46px; z-index: 1; }
+.beacon span { position: absolute; inset: 30px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: ring 2.4s ease-out infinite; }
+.beacon span + span { animation-delay: 1.2s; }
+@keyframes ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+.table-name { font-size: 28px; font-weight: 800; color: var(--accent); }

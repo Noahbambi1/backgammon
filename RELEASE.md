@@ -8,8 +8,9 @@ prepared without the store accounts has been done and is committed:
 | Done | Where |
 |---|---|
 | Capacitor project (`npm install` already run) | `package.json`, `capacitor.config.json`, `build-www.js` |
-| iOS Xcode project | `ios/App/` — bundle id `com.liveformstudios.backgammon`, camera + local-network usage strings, light status bar |
-| Android Studio project | `android/` — `applicationId` and namespace `com.liveformstudios.backgammon`, CAMERA / VIBRATE permissions, all launcher & splash densities |
+| iOS Xcode project | `ios/App/` — bundle id `com.liveformstudios.backgammon`, iOS 15+, scene life cycle (iOS 27 requires it), Bluetooth + camera + local-network usage strings, light status bar |
+| Nearby over Bluetooth (our own plugin) | `ios/App/App/NearbyPlugin.swift`, `android/.../NearbyPlugin.java`, `js/nearby.js`; test double `js/blesim.js` (open the site with `?blesim` in two tabs) |
+| Android Studio project | `android/` — `applicationId` and namespace `com.liveformstudios.backgammon`, Bluetooth (Nearby devices), CAMERA / VIBRATE permissions, all launcher & splash densities |
 | App icon (1024) + splash, generated for every size | `assets/`, `ios/App/App/Assets.xcassets`, `android/app/src/main/res` |
 | Native-aware app (no service worker in the shell, invite links point to the web URL, no fullscreen toggle) | `js/app.js` (`IS_NATIVE`) |
 | Web version (Cloudflare Worker, Liveform Studios account) | https://backgammon.liveformstudios.com — `wrangler.jsonc`, `npm run deploy` |
@@ -51,8 +52,8 @@ Then bump the native version numbers: `android/app/build.gradle` → `versionCod
 3. In Xcode: select the *App* target › **Signing & Capabilities** → tick *Automatically manage signing*
    and pick the Liveform Studios team (appears once you're enrolled in the Developer Program). The bundle
    identifier is already `com.liveformstudios.backgammon`; leave it.
-4. Plug in an iPhone (or pick a simulator) and press ▶ to check it runs. Test: bot game, Nearby pairing
-   (camera prompt should appear with our text), online room with another phone.
+4. Plug in an iPhone and press ▶ (the Simulator has no Bluetooth, so Nearby needs real phones). Test:
+   bot game, online room with another phone, and **Nearby over Bluetooth** — see "Testing Nearby" below.
 5. **App Store Connect** (https://appstoreconnect.apple.com): *My Apps › + › New App* — platform iOS,
    name (see `store/STORE_LISTING.md` — "Backgammon" alone will be taken), primary language, bundle id
    (register it under *Certificates, IDs & Profiles* if Xcode hasn't already), SKU e.g. `backgammon-1`.
@@ -72,7 +73,8 @@ Then bump the native version numbers: `android/app/build.gradle` → `versionCod
 
 Review notes worth adding (the *Notes* field for the reviewer): "Online play uses public MQTT
 relay servers; to test, open the app on two devices, Create Room on one and Join with the code on the
-other. Nearby mode requires two physical devices on one hotspot."
+other. Nearby mode plays two phones against each other over Bluetooth with no internet: on one device
+open Nearby and tap Host a table, on the other open Nearby and tap that table."
 
 Guideline risks to know about: Apple's 4.2 ("minimum functionality") sometimes flags simple web
 wrappers — this app has offline play, a real AI opponent, camera-based pairing and native permissions,
@@ -102,6 +104,17 @@ which is normally enough. If they ask, point to those features.
 8. When happy: *Production › Create release* → upload the same `.aab` → roll out. First review typically
    1–3 days (new developer accounts may require 12+ testers for 14 days on a closed test first — Play
    introduced this for personal accounts in 2023; the console tells you if it applies).
+
+## Testing Nearby (Bluetooth) before a release
+
+Needs two real phones: Simulator and emulators without a shared virtual radio cannot do Bluetooth.
+Install the build on both (iPhone + Android is the most important pair), then on each:
+1. Flight mode on, Bluetooth on, Wi-Fi off.
+2. Phone A: Nearby › Host a table (allow Bluetooth / Nearby devices when asked). Phone B: Nearby, the
+   table appears within a second or two, tap it. The game starts on both.
+3. Play a few moves. Walk apart until the "reconnecting" banner shows, come back: the game carries on.
+   Lock one phone for a few seconds and unlock it: same. Both phones keep their screens on during a game.
+4. Swap roles (B hosts) and repeat once.
 
 ## No Mac?
 

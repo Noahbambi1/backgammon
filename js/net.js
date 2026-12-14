@@ -387,7 +387,7 @@
   }
 
   class LocalRTC {
-    constructor() { this.pc = null; this.dc = null; this.onopen = null; this.onmessage = null; this.onclose = null; this.closed = false; }
+    constructor() { this.pc = null; this.dc = null; this.onopen = null; this.onmessage = null; this.onclose = null; this.onlinkdown = null; this.onresume = null; this.closed = false; this._down = false; this._lostT = null; }
     _wireDC(dc) {
       this.dc = dc;
       dc.onopen = () => { if (this.onopen) this.onopen(); };
@@ -397,9 +397,17 @@
     }
     _newPC() {
       this.pc = new RTCPeerConnection({ iceServers: [] });
+      // 'disconnected' is often temporary (screen off, Wi-Fi power saving): wait for it to come back
+      // instead of ending the game. Only 'failed', or 45 s without recovering, is final.
       this.pc.onconnectionstatechange = () => {
         const s = this.pc.connectionState;
-        if ((s === 'failed' || s === 'disconnected' || s === 'closed') && !this.closed && this.onclose) this.onclose('Connection ' + s);
+        if (this.closed) return;
+        if (s === 'connected') { clearTimeout(this._lostT); if (this._down) { this._down = false; if (this.onresume) this.onresume(); } }
+        else if (s === 'disconnected') {
+          if (!this._down && this.dc && this.dc.readyState === 'open') { this._down = true; if (this.onlinkdown) this.onlinkdown('Connection interrupted — reconnecting…'); }
+          clearTimeout(this._lostT);
+          this._lostT = setTimeout(() => { if (!this.closed && this.pc.connectionState !== 'connected' && this.onclose) this.onclose('Connection lost'); }, 45000);
+        } else if (s === 'failed' || s === 'closed') { clearTimeout(this._lostT); if (this.onclose) this.onclose('Connection ' + s); }
       };
     }
     async createOffer() {
@@ -426,20 +434,26 @@
     }
     send(obj) { if (this.dc && this.dc.readyState === 'open') { this.dc.send(JSON.stringify(obj)); return true; } return false; }
     get connected() { return !!(this.dc && this.dc.readyState === 'open'); }
-    close() { this.closed = true; try { this.dc && this.dc.close(); } catch (_) {} try { this.pc && this.pc.close(); } catch (_) {} }
+    close() { this.closed = true; clearTimeout(this._lostT); try { this.dc && this.dc.close(); } catch (_) {} try { this.pc && this.pc.close(); } catch (_) {} }
   }
 
   // ---------------- QR scanning helper ----------------
   class QRScanner {
     constructor(video, canvas) { this.video = video; this.canvas = canvas; this.stream = null; this.running = false; }
-    async start(onResult) {
-      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    // stream: an already-open camera stream to reuse (so the browser asks for the camera only once)
+    async start(onResult, stream) {
+      this.own = !stream;
+      this.stream = stream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       this.video.srcObject = this.stream; await this.video.play();
       this.running = true;
       const ctx = this.canvas.getContext('2d', { willReadFrequently: true });
-      const tick = () => {
+      let detector = null;
+      try { if ('BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (_) {}
+      const tick = async () => {
         if (!this.running) return;
-        if (this.video.readyState >= 2 && typeof jsQR !== 'undefined') {
+        if (detector && this.video.readyState >= 2) {
+          try { const r = await detector.detect(this.video); if (r && r[0] && r[0].rawValue && this.running) { this.stop(); onResult(r[0].rawValue); return; } } catch (_) { detector = null; }
+        } else if (this.video.readyState >= 2 && typeof jsQR !== 'undefined') {
           const w = this.video.videoWidth, h = this.video.videoHeight;
           if (w && h) {
             const scale = Math.min(1, 640 / w);
@@ -454,7 +468,7 @@
       };
       tick();
     }
-    stop() { this.running = false; if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } this.video.srcObject = null; }
+    stop() { this.running = false; if (this.stream && this.own) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.video.srcObject = null; }
   }
 
   root.BGNet = { PeerTransport, RelayTransport, LocalRTC, QRScanner, makeCode, compactSDP, expandSDP, groupCode, b32enc, b32dec, getIceServers, hasTurn };

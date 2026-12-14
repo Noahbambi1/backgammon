@@ -13,7 +13,7 @@
 </head>
 <body>
 <h1>Privacy Policy — Backgammon</h1>
-<p class="muted">Last updated: 14 December 2026</p>
+<p class="muted">Last updated: 15 December 2026</p>
 
 <p>Backgammon is a game app made by Liveform Studios. It has <b>no accounts, no sign-up, no ads, no analytics and no tracking</b>. We do not collect, store or sell any personal data. This page explains exactly what the app does with data on your device and over the network.</p>
 
@@ -24,7 +24,8 @@
 <p>When you play online, your moves, dice rolls and the display name you entered are sent to your opponent through public message-relay servers (MQTT brokers operated by EMQX, HiveMQ and the Eclipse Foundation). Before leaving your device every message is encrypted with a key derived from the room code that only the two players know, and the relay topic is a one-way hash of that code, so the relay operators see only encrypted data. As with any internet service, the relay operators can technically see your IP address while you are connected. Nothing is stored by us; we operate no servers.</p>
 
 <h2>Nearby games (no internet)</h2>
-<p>Nearby mode connects two phones directly over a local Wi-Fi / hotspot using WebRTC. No data goes to the internet. Pairing codes contain only the technical connection details for that session.</p>
+<p>In the App Store and Google Play apps, Nearby mode connects two phones directly over Bluetooth. The hosting phone announces a "table" with the display name you typed, so phones close by can see that name while the table is open. Moves and dice go straight from one phone to the other and nowhere else. The app uses Bluetooth only while you are on the Nearby screens or in a Nearby game, and never uses it to find your location.</p>
+<p>On the website, and as a fallback in the apps, Nearby mode can instead connect two phones over a local Wi-Fi / hotspot using WebRTC. No data goes to the internet. Pairing codes contain only the technical connection details for that session.</p>
 
 <h2>Camera</h2>
 <p>The camera is used solely to scan the other player's pairing QR code in Nearby mode, and only while the scanner is open. Images are processed on the device and are never saved or transmitted. You can pair without the camera by typing or pasting the code instead.</p>

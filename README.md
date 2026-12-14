@@ -37,16 +37,19 @@ host re-sends the full game state. The MQTT client is our own 120-line implement
 | **Play vs Bot** | Easy (random legal play), Medium (positional heuristics, 1-ply), Hard (2-ply expectimax over all 21 opponent rolls, equity-based cube decisions). Pick your colour, match length, cube on/off. |
 | **Two Players · Same Device** | Enter both names; the game announces whose turn it is, keeps the match score, and can rotate the board for the player on move. |
 | **Play Online · Room Code** | One player taps *Create Room* and shares the 6-letter code (or link/QR). The other taps *Join*. Encrypted messages relayed through free public MQTT brokers — works on any network, no account needed (see below). |
-| **Nearby · No Internet** | For flights: one phone turns on Personal Hotspot, the other joins that Wi-Fi. Host shows a code (QR + a short text code), guest enters it, guest shows a reply code, host enters it — a direct WebRTC link on the local network, zero internet. Codes are ~70–90 characters of typo-tolerant base32 (no I/L/O/U, case-insensitive, dashes optional, checksum), so they can be scanned, copied, shared via Quick Share/AirDrop/Bluetooth, or simply read aloud and typed. |
+| **Nearby · No Internet** | **Store apps:** Bluetooth LE. One phone taps *Host a table*, the other sees it in a list and taps it: no hotspot, no codes, works iPhone ↔ Android in flight mode, and reconnects by itself after a short drop (`js/nearby.js` + our native plugin `NearbyPlugin.swift` / `NearbyPlugin.java`). **Website (and fallback in the apps):** one phone turns on Personal Hotspot, the other joins that Wi-Fi. Host shows a code (QR + a short text code), guest enters it, guest shows a reply code, host enters it — a direct WebRTC link on the local network, zero internet. Codes are ~70–90 characters of typo-tolerant base32 (no I/L/O/U, case-insensitive, dashes optional, checksum), so they can be scanned, copied, shared via Quick Share/AirDrop/Bluetooth, or simply read aloud and typed. |
 
-### Why Nearby uses hotspot + QR instead of Bluetooth
+### Why the website still uses hotspot + codes
 
 Web browsers only expose Bluetooth in the *central* role (Web Bluetooth); a web page cannot advertise as
-a peripheral, so two phones running a web app can't discover each other over Bluetooth. The Nearby mode
-gives the same result — two phones in airplane mode playing each other — using the hotspot radio
-instead. A native wrapper (Capacitor + a BLE peripheral plugin) could add a true Bluetooth transport:
-the networking layer (`js/net.js`) is a tiny interface (`send`, `onmessage`, `onopen`, `onclose`), so a
-Bluetooth transport would plug into `js/app.js` unchanged.
+a peripheral, so two phones running the website can't find each other over Bluetooth. The store apps can,
+through our own Capacitor plugin. (iPhones also cannot turn on Personal Hotspot in flight mode, which is
+the main reason the apps use Bluetooth.) Test the Bluetooth flow in a browser with `?blesim` in two tabs
+of one browser: `js/blesim.js` stands in for the plugin, and `BG_BLESIM.drop(5000)` in the console cuts
+the link for five seconds to test reconnecting.
+
+Every two-phone game keeps the screen awake, treats a short drop as "reconnecting" instead of game over,
+and on reconnect the guest says hello again and the host re-sends the whole game.
 
 ## Rules implemented
 

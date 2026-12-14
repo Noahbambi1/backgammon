@@ -84,6 +84,7 @@
     if (id === 'menu') { $('resume-note').hidden = !load('bg.session'); }
     if (id === 'game') { requestAnimationFrame(() => board.layout()); if (typeof autoFullscreen === 'function') autoFullscreen(); }
     if (id === 'menu' && typeof exitFullscreen === 'function') exitFullscreen();
+    if (typeof nearbyScreen === 'function') nearbyScreen(id);
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { beep('ui'); show(b.dataset.go); }));
   document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
@@ -678,7 +679,7 @@
     hideModal(); tickToken++;
     if (S && S.net) { try { S.net.send({ t: 'bye' }); } catch (_) {} setTimeout(() => S && S.net && S.net.close(), 200); localStorage.removeItem('bg.session'); }
     if (S && (S.mode === 'bot' || S.mode === 'local') && S.game.phase !== 'over') persist(true);
-    S = null; $('conn').hidden = true;
+    S = null; $('conn').hidden = true; wakeLock(false);
     show('menu');
   }
 
@@ -726,33 +727,53 @@
     if (g.phase === 'over' && !g.recorded) { g.recorded = true; g.matchResult = BG.recordResult(S.match, g); }
     return g.matchResult;
   }
-  function broadcastState() {
+  function broadcastState(sync) {
     if (!S || !S.net || !S.isHost || !S.net.connected) return;
     ensureRecorded();
-    S.net.send({ t: 'state', game: BG.serialize(S.game), match: S.match });
+    S.net.send({ t: 'state', game: BG.serialize(S.game), match: S.match, sync: !!sync });
   }
   function attachNet(net, isHost, cfg) {
     // cfg: {myName, target, cube}
     net.onmessage = msg => handleNet(msg, net);
+    wakeLock(true);
     net.onclose = reason => {
       if (!S || S.net !== net) return;
       $('conn').textContent = '⚠ ' + reason; $('conn').hidden = false;
       if (!modalOpen) showModal('Connection lost', escapeHTML(reason) + '.<br>The game cannot continue without your opponent.', [{ label: 'Back to menu', cls: 'primary', cb: leaveToMenu }, { label: 'Stay on this screen' }]);
     };
-    net.onresume = () => { if (S && S.net === net && isHost) broadcastState(); };
+    // Short drops (screen off, walking apart, Wi-Fi blip): say so without ending the game. The transport
+    // reconnects by itself; then the guest says hello again and the host re-sends the whole game.
+    net.onlinkdown = reason => {
+      if (!S || S.net !== net) return;
+      $('conn').textContent = '⟳ ' + (reason || 'Reconnecting…'); $('conn').hidden = false;
+    };
+    net.onresume = () => {
+      if (!S || S.net !== net) return;
+      $('conn').hidden = true;
+      if (isHost) broadcastState(true);
+      else net.send({ t: 'hello', name: S.myName || (cfg && cfg.myName), v: VERSION, sid: S.sid });
+    };
     if (isHost) {
       // wait for hello
     } else {
-      net.send({ t: 'hello', name: cfg.myName, v: VERSION });
+      if (!S.sid) S.sid = Math.random().toString(36).slice(2, 10);
+      net.send({ t: 'hello', name: cfg.myName, v: VERSION, sid: S.sid });
     }
   }
   function handleNet(msg, net) {
     if (!msg || typeof msg !== 'object') return;
     if (S && S.net !== net) return;
     switch (msg.t) {
-      case 'hello': { // host receives guest's name -> start session
-        if (!S || !S.isHost || !S.pending) return;
-        const cfg = S.pending; delete S.pending;
+      case 'hello': { // host receives guest's name -> start session (or the same guest is back after a drop)
+        if (!S || !S.isHost) return;
+        if (!S.pending) {
+          if (msg.sid === S.guestSid && S.game) {
+            net.send({ t: 'welcome', side: BG.other(S.mySide), players: S.players, match: S.match, game: BG.serialize(S.game), v: VERSION, sync: true });
+            $('conn').hidden = true;
+          } else net.send({ t: 'busy' });
+          return;
+        }
+        const cfg = S.pending; delete S.pending; S.guestSid = msg.sid;
         const guestName = String(msg.name || 'Guest').slice(0, 16);
         const players = { W: { name: cfg.myName, type: 'human' }, B: { name: guestName, type: 'remote' } };
         S.match = BG.newMatch({ target: cfg.target, cubeEnabled: cfg.cube, gammons: cfg.gammons, nameW: cfg.myName, nameB: guestName });
@@ -761,10 +782,18 @@
         show('game'); lastAnnounced = null; toast(guestName + ' joined!'); tick();
         break;
       }
-      case 'welcome': { // guest gets initial state
+      case 'welcome': { // guest gets initial state (again after a reconnect: sync, no fanfare)
+        if (!S || S.isHost) return;
         S.players = msg.players; S.match = msg.match; S.game = BG.deserialize(msg.game); S.mySide = msg.side;
         S.players[S.mySide].type = 'human'; S.players[BG.other(S.mySide)].type = 'remote';
+        S.busy = false; S.selected = null; $('conn').hidden = true;
+        if (msg.sync) { hideModalIf('Connection lost'); render(); tick(); break; }
         show('game'); lastAnnounced = null; tick();
+        break;
+      }
+      case 'busy': {
+        if (!S || S.isHost) return;
+        showModal('Table is busy', 'That table already has a game going with another phone.', [{ label: 'OK', cls: 'primary', cb: leaveToMenu }]);
         break;
       }
       case 'state': {
@@ -807,6 +836,7 @@
     const prev = S.game;
     const g = BG.deserialize(msg.game);
     S.match = msg.match;
+    if (msg.sync) { S.game = g; S.busy = false; S.selected = null; render(); tick(); return; }
     const la = g.lastAction;
     const remote = BG.other(S.mySide);
     S.busy = false; S.selected = null;
@@ -905,7 +935,7 @@
       if (!rtc || rtc.pc !== pc) return;
       const st = pc.iceConnectionState;
       if (st === 'checking') el.textContent = '🔄 Codes exchanged — connecting the two phones… (usually a few seconds)';
-      else if (st === 'connected' || st === 'completed') el.textContent = 'Connected!';
+      else if ((st === 'connected' || st === 'completed') && rtc.connected) el.textContent = 'Connected!';
       else if (st === 'failed' || (st === 'disconnected' && Date.now() - started > 8000)) {
         el.innerHTML = '⚠ The phones could not reach each other. Check that <b>both are on the same Wi-Fi / hotspot</b> (the phone that is NOT hosting the hotspot must be joined to it), then go back and pair again. If it keeps failing, both phones should grant camera permission — that lets the browser share its real Wi-Fi address.';
         beep('alert');
@@ -923,13 +953,18 @@
     try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(msg || 'Copied'); }
     catch (_) { toast('Long-press the code to copy it', 3000); }
   }
+  // Open the back camera once and keep it for the scanner, so the browser asks only once. (Camera
+  // permission also makes the browser share its real Wi-Fi address, which pairing needs.)
+  var camStream = null;
   async function ensureCamera() {
+    if (camStream && camStream.active) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
     try {
-      const s = await Promise.race([navigator.mediaDevices.getUserMedia({ video: true }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
-      s.getTracks().forEach(t => t.stop()); return true;
-    } catch (_) { return false; }
+      camStream = await Promise.race([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+      return true;
+    } catch (_) { camStream = null; return false; }
   }
+  function releaseCamera() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   function resetPairScreen(title, instr) {
     $('pair-title').textContent = title; $('pair-instr').innerHTML = instr; $('pair-status').textContent = '';
     $('pair-qr').innerHTML = ''; $('pair-code-wrap').hidden = true; $('pair-code').textContent = ''; $('pair-scan').hidden = true;
@@ -947,7 +982,7 @@
       const offer = await rtc.createOffer();
       showMyCode(offer, 'HOST CODE');
       $('pair-status').textContent = 'Waiting for the other phone\'s reply code…';
-      rtc.onopen = () => { $('pair-status').textContent = 'Connected!'; stopScan(); attachNet(rtc, true); };
+      rtc.onopen = () => { $('pair-status').textContent = 'Connected!'; stopScan(); releaseCamera(); attachNet(rtc, true); };
       rtc.onclose = r => $('pair-status').textContent = '⚠ ' + r;
     } catch (e) { $('pair-status').textContent = 'Error: ' + e.message; }
   });
@@ -980,7 +1015,7 @@
         $('pair-scan-btn').hidden = true;
         $('pair-paste-details').hidden = true;
         $('pair-status').textContent = 'Waiting for the host to enter your reply code…';
-        rtc.onopen = () => { $('pair-status').textContent = 'Connected!'; attachNet(rtc, false, { myName: S.myName }); };
+        rtc.onopen = () => { $('pair-status').textContent = 'Connected!'; releaseCamera(); attachNet(rtc, false, { myName: S.myName }); };
         rtc.onclose = r => $('pair-status').textContent = '⚠ ' + r;
         watchPairing();
       }
@@ -989,7 +1024,7 @@
   function startScan() {
     if (!scanner) scanner = new Net.QRScanner($('pair-video'), $('pair-canvas'));
     $('pair-scan').hidden = false; $('pair-status').textContent = 'Point the camera at the other phone\'s QR code…';
-    scanner.start(code => { $('pair-scan').hidden = true; beep('click'); onPairCode(code); }).catch(e => {
+    ensureCamera().then(() => scanner.start(code => { $('pair-scan').hidden = true; beep('click'); onPairCode(code); }, camStream && camStream.active ? camStream : null)).catch(e => {
       $('pair-scan').hidden = true;
       const denied = /NotAllowed|Permission|denied|dismissed/i.test(e.name + ' ' + e.message);
       $('pair-paste-details').open = true;
@@ -1013,7 +1048,84 @@
     const v = $('pair-paste').value; const plain = v.replace(/[^0-9A-Za-z]/g, '');
     if (plain.length >= 64 && /\n$/.test(v)) { $('pair-paste').value = v.trim(); onPairCode(v); }
   });
-  $('pair-cancel').addEventListener('click', () => { stopScan(); if (rtc) rtc.close(); rtc = null; S = null; show('nearby'); });
+  $('pair-cancel').addEventListener('click', () => { stopScan(); releaseCamera(); if (rtc) rtc.close(); rtc = null; S = null; show('nearby'); });
+
+  // ---------------- keep the screen on during a game with another phone ----------------
+  // A sleeping screen is the main reason two-phone games drop. The store apps use the native plugin;
+  // browsers use the Screen Wake Lock API where they have it.
+  var wl = null, wlWant = false;
+  function wakeLock(on) {
+    wlWant = !!on;
+    if (window.BGNearby && BGNearby.available()) { BGNearby.keepAwake(on); return; }
+    if (!navigator.wakeLock) return;
+    if (on && !wl) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); }).catch(() => {});
+    if (!on && wl) { wl.release().catch(() => {}); wl = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && wlWant) wakeLock(true); });
+
+  // ---------------- nearby over Bluetooth (store apps; ?blesim in a browser for testing) ----------------
+  var NB = window.BGNearby, bleOn = !!(NB && NB.available()), tableScan = null, bleState = 'unknown';
+  if (bleOn) {
+    $('nearby-hint-ble').hidden = false; $('nearby-hint-wifi').hidden = true; $('ble-box').hidden = false; $('ble-host').hidden = false;
+    $('wifi-buttons').hidden = true; $('nearby-wifi').hidden = false; $('nearby-app-tip').hidden = true;
+    NB.onState(st => { bleState = st; showBleState(); if (st === 'on' && nearbyShown() && !tableScan) startTableScan(); if (st !== 'on') stopTableScan(); });
+  } else if (IS_NATIVE) $('nearby-app-tip').hidden = true;
+  function nearbyShown() { return $('screen-nearby').classList.contains('active'); }
+  function nearbyScreen(id) { if (!bleOn) return; if (id === 'nearby') startTableScan(); else stopTableScan(); }
+  async function startTableScan() {
+    stopTableScan(); renderTables([]);
+    bleState = await NB.state(); showBleState();
+    if (bleState !== 'on' || !nearbyShown() || tableScan) return;
+    tableScan = new NB.TableScanner(renderTables);
+    try { await tableScan.start(); } catch (e) { bleState = NB.errState(e); showBleState(); stopTableScan(); }
+  }
+  function stopTableScan() { if (tableScan) { tableScan.stop(); tableScan = null; } }
+  const BLE_MSG = {
+    off: '<b>Bluetooth is off.</b> Turn it on in Control Center or quick settings. It stays allowed in flight mode.',
+    unauthorized: '<b>This app may not use Bluetooth.</b> Allow it in Settings › Backgammon, then come back.',
+    unsupported: 'This phone has no Bluetooth LE. Use the Wi-Fi hotspot pairing below.',
+    error: 'Bluetooth is not ready yet. Go back and open Nearby again.',
+  };
+  function showBleState() {
+    const el = $('ble-status'), m = BLE_MSG[bleState];
+    el.innerHTML = m || ''; el.hidden = !m; $('ble-tables').hidden = !!m; $('ble-head').hidden = !!m;
+    if (bleState === 'unsupported') { $('wifi-buttons').hidden = false; $('nearby-hint-wifi').hidden = false; $('ble-host').hidden = true; $('nearby-wifi').hidden = true; }
+  }
+  function renderTables(list) {
+    const box = $('ble-tables');
+    if (!list.length) { box.innerHTML = '<div class="empty">Looking for tables…<br>On the other phone, tap <b>Host a table</b>.</div>'; return; }
+    box.innerHTML = list.map(t => `<button class="btn big table-btn" data-id="${escapeHTML(t.id)}"><span>🎲</span><span class="tn">${escapeHTML(t.name)}</span><span class="sig">${t.rssi > -65 ? 'right here' : t.rssi > -82 ? 'nearby' : 'far'}</span><span class="go">Join ›</span></button>`).join('');
+    box.querySelectorAll('.table-btn').forEach(b => b.addEventListener('click', () => { const t = list.find(x => x.id === b.dataset.id); if (t) bleJoin(t); }));
+  }
+  function showWait(title, name, instr) { $('blewait-title').textContent = title; $('blewait-name').textContent = name; $('blewait-instr').innerHTML = instr; $('blewait-status').textContent = ''; show('blewait'); }
+  function bleError(e) { const st = NB.errState(e); return st === 'off' ? 'Bluetooth is off.' : st === 'unauthorized' ? 'This app may not use Bluetooth (Settings › Backgammon).' : (e && e.message) || String(e); }
+  $('ble-host').addEventListener('click', async () => {
+    const me = nameOr($('nearby-name').value, 'Host'); settings.names.me = me; saveSettings(); beep('ui');
+    if (bleState !== 'on') { bleState = await NB.state(); showBleState(); if (bleState !== 'on') { toast('Turn on Bluetooth first'); return; } }
+    stopTableScan();
+    const link = new NB.BLELink('host');
+    S = { mode: 'nearby', net: link, isHost: true, pending: { myName: me, target: +segVal('nearby-target'), cube: $('nearby-cube').checked, gammons: $('nearby-gammons').checked }, busy: false, selected: null, players: { W: { name: me, type: 'human' }, B: { name: '…', type: 'remote' } }, match: BG.newMatch({ nameW: me }), game: null, mySide: W, gameOverShown: false };
+    S.game = BG.newGame(S.match);
+    showWait('Your table is open', me, 'On the other phone: open <b>Nearby</b> and tap <b>' + escapeHTML(me) + '</b>.<br>Keep this screen open.');
+    link.onopen = () => { $('blewait-status').textContent = 'Connected. Starting…'; attachNet(link, true); };
+    link.onclose = r => { if (S && S.net === link) $('blewait-status').textContent = '⚠ ' + r; };
+    try { await link.host(me); } catch (e) { if (S && S.net === link) $('blewait-status').textContent = '⚠ Could not open the table: ' + bleError(e); }
+  });
+  async function bleJoin(t) {
+    const me = nameOr($('nearby-name').value, 'Guest'); settings.names.me = me; saveSettings(); beep('ui');
+    stopTableScan();
+    const link = new NB.BLELink('guest');
+    S = { mode: 'nearby', net: link, isHost: false, busy: false, selected: null, players: { W: { name: t.name, type: 'remote' }, B: { name: me, type: 'human' } }, match: BG.newMatch(), game: null, mySide: B, gameOverShown: false, myName: me, sid: Math.random().toString(36).slice(2, 10) };
+    S.game = BG.newGame(S.match);
+    showWait('Joining', t.name, 'Connecting over Bluetooth. Keep the phones close.');
+    link.onopen = () => { $('blewait-status').textContent = 'Connected. Waiting for ' + t.name + '…'; attachNet(link, false, { myName: me }); };
+    link.onclose = r => { if (S && S.net === link) $('blewait-status').textContent = '⚠ ' + r; };
+    try { await link.join(t.id); } catch (e) { if (S && S.net === link) $('blewait-status').textContent = '⚠ Could not connect: ' + bleError(e); }
+  }
+  function cancelWait() { beep('ui'); if (S && S.net) S.net.close(); S = null; wakeLock(false); show('nearby'); }
+  $('blewait-cancel').addEventListener('click', cancelWait);
+  $('blewait-cancel2').addEventListener('click', cancelWait);
+  $('nearby-wifi').addEventListener('click', () => { const w = $('wifi-buttons'); w.hidden = !w.hidden; $('nearby-hint-wifi').hidden = w.hidden; $('ble-host').hidden = !w.hidden; });
 
   // ---------------- mute buttons ----------------
   document.querySelectorAll('.mute-btn').forEach(b => b.addEventListener('click', () => setMuted(settings.sound)));

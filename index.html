@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body>
 <div id="app">
@@ -105,16 +105,40 @@
   <section class="screen" id="screen-nearby">
     <header class="topbar"><button class="btn icon back" data-go="menu">‹</button><h2>Nearby · No Internet</h2><span></span></header>
     <div class="form">
-      <p class="hint">Works on a plane or anywhere without internet: one phone turns on its <b>Personal Hotspot</b>, the other joins that Wi-Fi. Then pair the two phones by scanning QR codes (or pasting the codes). No data is sent anywhere else.</p>
+      <p class="hint" id="nearby-hint-ble" hidden>Two phones side by side, no internet needed. Turn <b>Bluetooth on</b>: it's allowed in flight mode. One phone hosts a table; the other taps it below.</p>
+      <p class="hint" id="nearby-hint-wifi">Works on a plane or anywhere without internet: one phone turns on its <b>Personal Hotspot</b>, the other joins that Wi-Fi. Then pair the two phones by scanning QR codes (or pasting the codes). No data is sent anywhere else.</p>
       <label>Your name<input id="nearby-name" maxlength="16" placeholder="You"></label>
-      <label>Match length
-        <div class="seg" id="nearby-target"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5" class="on">5</button><button data-v="7">7</button><button data-v="0">∞</button></div></label>
-      <label class="row"><span>Doubling cube</span><input type="checkbox" id="nearby-cube"></label>
-      <label class="row"><span>Gammon ×2 / backgammon ×3 scoring</span><input type="checkbox" id="nearby-gammons"></label>
-      <div class="two">
+      <div id="ble-box" class="ble-box" hidden>
+        <div class="ble-status" id="ble-status" hidden></div>
+        <div class="tables-head" id="ble-head"><span>Tables nearby</span><span class="radar" aria-hidden="true"></span></div>
+        <div class="tables" id="ble-tables"></div>
+        <div class="or"><span>or</span></div>
+      </div>
+      <details class="host-opts" id="nearby-opts" open><summary>Game settings (the host's apply)</summary>
+        <label>Match length
+          <div class="seg" id="nearby-target"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5" class="on">5</button><button data-v="7">7</button><button data-v="0">∞</button></div></label>
+        <label class="row"><span>Doubling cube</span><input type="checkbox" id="nearby-cube"></label>
+        <label class="row"><span>Gammon ×2 / backgammon ×3 scoring</span><input type="checkbox" id="nearby-gammons"></label>
+      </details>
+      <button class="btn big primary" id="ble-host" hidden>Host a table</button>
+      <div class="two" id="wifi-buttons">
         <button class="btn big primary" id="nearby-host">I'll host (Step 1)</button>
         <button class="btn big" id="nearby-join">I'll join (Step 2)</button>
       </div>
+      <button class="btn linkish" id="nearby-wifi" hidden>No Bluetooth? Pair over a Wi-Fi hotspot with codes</button>
+      <p class="hint center" id="nearby-app-tip">Tip: in the App Store / Google Play app, Nearby pairs over Bluetooth with one tap: no hotspot, no codes.</p>
+    </div>
+  </section>
+
+  <!-- ===== NEARBY BLUETOOTH: waiting / joining ===== -->
+  <section class="screen" id="screen-blewait">
+    <header class="topbar"><button class="btn icon back" id="blewait-cancel">‹</button><h2 id="blewait-title">Your table</h2><span></span></header>
+    <div class="form center">
+      <div class="beacon" aria-hidden="true"><span></span><span></span><b>🎲</b></div>
+      <div class="table-name" id="blewait-name"></div>
+      <p class="hint" id="blewait-instr"></p>
+      <p class="hint" id="blewait-status"></p>
+      <button class="btn" id="blewait-cancel2">Cancel</button>
     </div>
   </section>
 
@@ -241,15 +265,17 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script>window.APP_VERSION = '21';</script>
-<script src="vendor/qrcode.min.js?v=21"></script>
-<script src="vendor/jsQR.min.js?v=21"></script>
-<script src="js/config.js?v=21"></script>
-<script src="js/mqtt-lite.js?v=21"></script>
-<script src="js/engine.js?v=21"></script>
-<script src="js/ai.js?v=21"></script>
-<script src="js/net.js?v=21"></script>
-<script src="js/ui.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
+<script>window.APP_VERSION = '22';</script>
+<script src="vendor/qrcode.min.js?v=22"></script>
+<script src="vendor/jsQR.min.js?v=22"></script>
+<script src="js/config.js?v=22"></script>
+<script src="js/mqtt-lite.js?v=22"></script>
+<script src="js/engine.js?v=22"></script>
+<script src="js/ai.js?v=22"></script>
+<script src="js/net.js?v=22"></script>
+<script src="js/blesim.js?v=22"></script>
+<script src="js/nearby.js?v=22"></script>
+<script src="js/ui.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

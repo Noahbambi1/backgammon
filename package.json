@@ -7,10 +7,10 @@
     "test": "node test/engine.test.js && node test/ai.test.js",
     "bump": "node bump.js",
     "build": "node build-www.js",
-    "sync": "node build-www.js && npx cap sync",
+    "sync": "node build-www.js && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx cap sync",
     "assets": "npx @capacitor/assets generate --iconBackgroundColor #1b1410 --iconBackgroundColorDark #1b1410 --splashBackgroundColor #1b1410 --splashBackgroundColorDark #1b1410",
     "android": "node build-www.js && npx cap sync android && npx cap open android",
-    "ios": "node build-www.js && npx cap sync ios && npx cap open ios",
+    "ios": "node build-www.js && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx cap sync ios && npx cap open ios",
     "build:web": "node build-www.js --web",
     "deploy": "node build-www.js --web && wrangler deploy --profile personal"
   },
