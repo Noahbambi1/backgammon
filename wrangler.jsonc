@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The web version: a Worker that only serves static files (dist/, built by `node build-www.js --web`).
+  "name": "backgammon",
+  // The Liveform Studios Cloudflare account, Noah's own (not a secret).
+  // Deploy with the `personal` wrangler profile: `npm run deploy` does.
+  "account_id": "c571bd7ed7e308158280307dfa271dd7",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "backgammon.liveformstudios.com", "custom_domain": true }],
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist"
+  }
+}

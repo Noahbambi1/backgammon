@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.habanerosystems.backgammon"
+    namespace "com.liveformstudios.backgammon"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.habanerosystems.backgammon"
+        applicationId "com.liveformstudios.backgammon"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

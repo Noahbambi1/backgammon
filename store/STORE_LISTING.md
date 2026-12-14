@@ -8,7 +8,11 @@ is taken (App Store names must be unique; "Backgammon" alone almost certainly is
 - Backgammon: Play Anywhere
 - Backgammon — Bot, Friends & Offline
 
-Bundle / package id: `com.habanerosystems.backgammon`
+Publisher / developer: **Liveform Studios** (same Apple and Google accounts as Liveform)
+Bundle / package id: `com.liveformstudios.backgammon` (fixed for good once uploaded)
+Website / support URL: https://backgammon.liveformstudios.com
+Support e-mail: hello@liveformstudios.com
+Copyright (App Store): © 2026 Liveform Studios
 Category: Games › Board (secondary: Games › Strategy). Age rating: 4+ / Everyone. Price: Free.
 
 ## Subtitle (App Store, ≤30 chars)
@@ -52,7 +56,7 @@ backgammon,board game,dice,tavla,nard,offline,two player,multiplayer,doubling cu
 First release.
 
 ## Privacy
-Policy URL: https://noahbambi1.github.io/backgammon/privacy.html
+Policy URL: https://backgammon.liveformstudios.com/privacy
 App Store "App Privacy" questionnaire: **Data Not Collected** (no data is collected from this app).
 Google Play "Data safety": No data collected, no data shared. App does not use encryption for
 anything other than standard network transport plus encrypting messages between players.

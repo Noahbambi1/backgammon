@@ -637,7 +637,7 @@
   // Running inside the native iOS/Android shell (Capacitor)? Then there is no browser bar to hide, the
   // app updates through the store, and share links must point at the public web address.
   const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  const WEB_URL = (window.BG_CONFIG && window.BG_CONFIG.webUrl) || 'https://noahbambi1.github.io/backgammon/';
+  const WEB_URL = (window.BG_CONFIG && window.BG_CONFIG.webUrl) || 'https://backgammon.liveformstudios.com/';
   const isTouchPhone = !IS_NATIVE && matchMedia('(pointer: coarse)').matches && !matchMedia('(display-mode: standalone)').matches;
   { const av = document.getElementById('about-version'); if (av) av.textContent = window.APP_VERSION || ''; }
   if (IS_NATIVE) { document.documentElement.classList.add('native'); const fsRow = document.getElementById('set-fullscreen'); if (fsRow) fsRow.closest('label').hidden = true; }

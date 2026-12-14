@@ -1,5 +1,5 @@
 {
-  "appId": "com.habanerosystems.backgammon",
+  "appId": "com.liveformstudios.backgammon",
   "appName": "Backgammon",
   "webDir": "www",
   "server": { "androidScheme": "https" },

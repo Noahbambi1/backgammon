@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// Copies the web app into www/ for Capacitor (only what the app needs; no node_modules, tests, native dirs).
+// Copies the web app into a folder with only what the app needs (no node_modules, tests, native dirs).
+//   node build-www.js         -> www/  for Capacitor (no service worker: native builds bundle the assets)
+//   node build-www.js --web   -> dist/ for the website on Cloudflare (with the service worker)
 const fs = require('fs'), path = require('path');
-const root = __dirname, out = path.join(root, 'www');
+const web = process.argv.includes('--web');
+const root = __dirname, out = path.join(root, web ? 'dist' : 'www');
 const include = ['index.html', 'manifest.webmanifest', 'version.json', 'privacy.html', 'css', 'js', 'vendor', 'icons'];
+if (web) include.push('sw.js', '_headers');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
 for (const item of include) {
   const src = path.join(root, item); if (!fs.existsSync(src)) continue;
   fs.cpSync(src, path.join(out, item), { recursive: true });
 }
-// Native builds do not use the service worker (assets are bundled); nothing else to change.
-console.log('www/ built from', include.filter(i => fs.existsSync(path.join(root, i))).join(', '));
+console.log(path.basename(out) + '/ built from', include.filter(i => fs.existsSync(path.join(root, i))).join(', '));

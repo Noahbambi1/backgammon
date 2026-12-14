@@ -1,4 +1,4 @@
-package com.habanerosystems.backgammon;
+package com.liveformstudios.backgammon;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -9,8 +9,11 @@ desktop, installable as a PWA. Plain HTML/CSS/JS — no build step, no server-si
 **Locally (Windows):** double-click `start-server.bat` (needs Python 3), or run `npx serve .` in this
 folder, then open http://localhost:8123/.
 
-**On your phone:** host the folder on any static HTTPS host (GitHub Pages, Netlify, Cloudflare Pages —
-drag-and-drop the folder). Open the URL on the phone and choose *Add to Home Screen*: the service worker
+**Live:** https://backgammon.liveformstudios.com, a Cloudflare Worker with static assets on the Liveform
+Studios account (`wrangler.jsonc`). Deploy with `npm run deploy` (builds `dist/`, uses the `personal`
+wrangler profile).
+
+**On your phone:** open the live address, or host the folder on any static HTTPS host (Cloudflare, Netlify, GitHub Pages). Open the URL on the phone and choose *Add to Home Screen*: the service worker
 caches everything so the installed app works offline. HTTPS matters: the camera (QR scanning) and
 WebRTC only work on HTTPS or localhost. Over plain `http://<your-LAN-ip>` the app runs, but the QR
 scanner is unavailable — use the "Paste code manually" fallback in Nearby mode.

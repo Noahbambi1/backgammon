@@ -1,23 +1,38 @@
 # Releasing to the App Store and Google Play
 
-The web app is wrapped with [Capacitor](https://capacitorjs.com) — the same HTML/JS runs inside a native
-shell with the app icon, splash screen and store presence. Everything that can be prepared without a
-Mac / Android Studio has been done and is committed:
+Backgammon is published by **Liveform Studios**, on the same Apple Developer and Google Play Console
+accounts as Liveform. The web app is wrapped with [Capacitor](https://capacitorjs.com) — the same HTML/JS
+runs inside a native shell with the app icon, splash screen and store presence. Everything that can be
+prepared without the store accounts has been done and is committed:
 
 | Done | Where |
 |---|---|
 | Capacitor project (`npm install` already run) | `package.json`, `capacitor.config.json`, `build-www.js` |
-| iOS Xcode project | `ios/App/` — bundle id `com.habanerosystems.backgammon`, camera + local-network usage strings, light status bar |
-| Android Studio project | `android/` — CAMERA / VIBRATE permissions, all launcher & splash densities |
+| iOS Xcode project | `ios/App/` — bundle id `com.liveformstudios.backgammon`, camera + local-network usage strings, light status bar |
+| Android Studio project | `android/` — `applicationId` and namespace `com.liveformstudios.backgammon`, CAMERA / VIBRATE permissions, all launcher & splash densities |
 | App icon (1024) + splash, generated for every size | `assets/`, `ios/App/App/Assets.xcassets`, `android/app/src/main/res` |
 | Native-aware app (no service worker in the shell, invite links point to the web URL, no fullscreen toggle) | `js/app.js` (`IS_NATIVE`) |
-| Privacy policy (hosted) | https://noahbambi1.github.io/backgammon/privacy.html |
+| Web version (Cloudflare Worker, Liveform Studios account) | https://backgammon.liveformstudios.com — `wrangler.jsonc`, `npm run deploy` |
+| Privacy policy (hosted) | https://backgammon.liveformstudios.com/privacy |
 | Store text, keywords, screenshot list | `store/STORE_LISTING.md` |
 
-What remains needs accounts and tools only you can hold: an **Apple Developer Program** membership
-(US$99/year, https://developer.apple.com/programs/enroll/) and a **Mac with Xcode** for iOS; a
-**Google Play Console** account (US$25 once, https://play.google.com/console/signup) and **Android
-Studio** for Android. No Mac? Options at the end.
+The app id is **`com.liveformstudios.backgammon`** on both stores. It cannot be changed after the first
+upload, so do not change it.
+
+## What only Noah can do
+
+- [ ] Enrol **Liveform Studios** in the Apple Developer Program (US$99/year,
+      https://developer.apple.com/programs/enroll/). One account for Liveform and Backgammon. Enrolling as an
+      organisation needs a D-U-N-S number; as an individual the seller name is your own name.
+- [ ] Create the **Google Play Console** account for Liveform Studios (US$25 once,
+      https://play.google.com/console/signup). One account for Liveform and Backgammon.
+- [ ] Install Xcode (App Store) and Android Studio on the Mac.
+- [ ] Create the Android upload keystore and keep it and its password safe (step 4 below).
+- [ ] Make sure mail to hello@liveformstudios.com reaches you: it is the support and privacy contact.
+- [ ] Pick the store name (see `store/STORE_LISTING.md`), take screenshots, fill in both listings, submit.
+- [ ] Turn off GitHub Pages for the old address (https://noahbambi1.github.io/backgammon/) when you are
+      happy with the new one (repo *Settings › Pages*). Installed web copies from the old address keep
+      working offline but no longer update.
 
 ## Every release
 
@@ -25,6 +40,7 @@ Studio** for Android. No Mac? Options at the end.
 node bump.js            # bump the web version (cache busting for the web build)
 npm run sync            # copies the web app into www/ and into both native projects
 ```
+For the website: `npm run deploy` (builds `dist/` and deploys with the `personal` wrangler profile).
 Then bump the native version numbers: `android/app/build.gradle` → `versionCode` (+1 every upload) and
 `versionName`; iOS → in Xcode, target *App* › General › *Version* and *Build*.
 
@@ -33,8 +49,8 @@ Then bump the native version numbers: `android/app/build.gradle` → `versionCod
 1. On the Mac: install Xcode from the App Store, then `sudo gem install cocoapods` (or `brew install cocoapods`).
 2. Clone the repo, `npm install`, `npm run sync`, then `npx cap open ios`.
 3. In Xcode: select the *App* target › **Signing & Capabilities** → tick *Automatically manage signing*
-   and pick your Team (appears once you're enrolled in the Developer Program). Bundle identifier is
-   already `com.habanerosystems.backgammon` — change it here if you want another.
+   and pick the Liveform Studios team (appears once you're enrolled in the Developer Program). The bundle
+   identifier is already `com.liveformstudios.backgammon`; leave it.
 4. Plug in an iPhone (or pick a simulator) and press ▶ to check it runs. Test: bot game, Nearby pairing
    (camera prompt should appear with our text), online room with another phone.
 5. **App Store Connect** (https://appstoreconnect.apple.com): *My Apps › + › New App* — platform iOS,
@@ -43,7 +59,7 @@ Then bump the native version numbers: `android/app/build.gradle` → `versionCod
 6. Back in Xcode: set the run destination to *Any iOS Device (arm64)* → **Product › Archive** →
    in the Organizer press **Distribute App › App Store Connect › Upload**. First upload takes ~10 min to process.
 7. In App Store Connect fill in the listing: description, keywords, subtitle, support URL
-   (https://github.com/Noahbambi1/backgammon), privacy policy URL (above), category Games/Board,
+   (https://backgammon.liveformstudios.com), privacy policy URL (https://backgammon.liveformstudios.com/privacy), category Games/Board,
    age rating questionnaire (all "None" → 4+), **App Privacy → Data Not Collected**.
    Export compliance: the app uses only standard encryption (HTTPS/WSS and AES for player messages),
    which is exempt — `ITSAppUsesNonExemptEncryption` is already `false` in Info.plist.
@@ -76,7 +92,7 @@ which is normally enough. If they ask, point to those features.
 5. *Build › Generate Signed Bundle* → choose the keystore → **release** → produces
    `android/app/release/app-release.aab`.
 6. **Play Console** (https://play.google.com/console): *Create app* → name, Game, Free. Complete the
-   *Dashboard* checklist: privacy policy URL, app access (no login), ads (no), content rating
+   *Dashboard* checklist: privacy policy URL (https://backgammon.liveformstudios.com/privacy), app access (no login), ads (no), content rating
    questionnaire (Board game, no violence → Everyone), target audience, **Data safety** (no data
    collected/shared), store listing text + graphics: 512×512 icon (`assets/icon.png` — Play wants it
    without rounded corners, which ours is), 1024×500 feature graphic (make one from the board), phone
@@ -101,4 +117,4 @@ which is normally enough. If they ask, point to those features.
 npm test                # rules + AI tests
 node build-www.js       # www/ must contain index.html, js/, css/, vendor/, icons/
 ```
-Play the web build at https://noahbambi1.github.io/backgammon/ — the native shell runs the identical code.
+Play the web build at https://backgammon.liveformstudios.com — the native shell runs the identical code.

@@ -1,0 +1,6 @@
+# Cloudflare static-asset headers. The app and the service worker check version.json and sw.js for
+# new builds, so those must never be cached by the browser or the edge.
+/sw.js
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache

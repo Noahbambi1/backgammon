@@ -51,6 +51,8 @@
 	<string>The camera is used only to scan the other player's QR code when pairing two phones for a Nearby (offline) game.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Nearby (offline) games connect directly to the other phone over your Wi-Fi hotspot.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Liveform Studios</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

@@ -10,7 +10,7 @@
  */
 window.BG_CONFIG = {
   // public address of the web version (used for invite links from the native apps)
-  webUrl: 'https://noahbambi1.github.io/backgammon/',
+  webUrl: 'https://backgammon.liveformstudios.com/',
   brokers: [
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
