@@ -226,9 +226,9 @@ public class NearbyPlugin extends Plugin {
         byte[] data = s.getBytes(StandardCharsets.UTF_8);
         main.post(() -> {
             if (server != null && guest != null) {
-                chunk(data, Math.max(20, serverMtu - 4), outQueue); pumpOut(); call.resolve();
+                chunk(data, payload(serverMtu), outQueue); pumpOut(); call.resolve();
             } else if (gatt != null && ready && writeChar != null) {
-                chunk(data, Math.max(20, clientMtu - 4), writeQueue); pumpWrite(); call.resolve();
+                chunk(data, payload(clientMtu), writeQueue); pumpWrite(); call.resolve();
             } else call.reject("not connected");
         });
     }
@@ -247,6 +247,9 @@ public class NearbyPlugin extends Plugin {
     }
 
     // ---------- shared ----------
+
+    /** Bytes of message per chunk: one ATT value (MTU - 3, never above 512) minus our flag byte. */
+    private static int payload(int mtu) { return Math.max(19, Math.min(mtu - 3, 512) - 1); }
 
     private static void chunk(byte[] data, int size, ArrayDeque<byte[]> q) {
         int i = 0;

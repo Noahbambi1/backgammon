@@ -103,11 +103,11 @@ public class NearbyPlugin: CAPPlugin, CAPBridgedPlugin, CBPeripheralManagerDeleg
         guard let s = call.getString("data"), let data = s.data(using: .utf8) else { call.reject("missing data"); return }
         DispatchQueue.main.async {
             if let g = self.guest, let _ = self.notifyChar {
-                self.outQueue.append(contentsOf: Self.chunks(data, max(20, g.maximumUpdateValueLength - 1)))
+                self.outQueue.append(contentsOf: Self.chunks(data, max(19, min(g.maximumUpdateValueLength, 512) - 1)))
                 self.flushOut()
                 call.resolve()
             } else if let p = self.target, self.ready, self.writeChar != nil {
-                self.writeQueue.append(contentsOf: Self.chunks(data, max(20, p.maximumWriteValueLength(for: .withResponse) - 1)))
+                self.writeQueue.append(contentsOf: Self.chunks(data, max(19, min(p.maximumWriteValueLength(for: .withResponse), 512) - 1)))
                 self.pumpWrite()
                 call.resolve()
             } else {

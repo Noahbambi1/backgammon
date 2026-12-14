@@ -105,6 +105,13 @@ which is normally enough. If they ask, point to those features.
    1–3 days (new developer accounts may require 12+ testers for 14 days on a closed test first — Play
    introduced this for personal accounts in 2023; the console tells you if it applies).
 
+## Known risk: online play uses free public relays
+
+Online rooms go through three free public MQTT brokers (EMQX, HiveMQ, Eclipse; `js/config.js`). The app
+uses all three at once, so one going down costs nothing, but if all three changed their terms or went away,
+online play would stop. Fine for the pilot. Later option, only with Noah's yes: our own small relay on the
+Liveform Studios Cloudflare account. Nearby (Bluetooth) and the other modes do not depend on any server.
+
 ## Testing Nearby (Bluetooth) before a release
 
 Needs two real phones: Simulator and emulators without a shared virtual radio cannot do Bluetooth.
