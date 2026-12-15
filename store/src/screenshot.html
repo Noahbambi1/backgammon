@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- Framed store screenshot: screenshot.html?img=raw/2-game.png&t=Title&s=Subtitle → 1080×1920 -->
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+  body{background:linear-gradient(180deg,#3a2716 0%,#1b1410 55%);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#f3e9dc;text-align:center}
+  h1{font-size:80px;line-height:1.08;margin:110px 70px 22px;letter-spacing:-1px}
+  p{font-size:42px;color:#e0a458;margin:0 70px;font-weight:600}
+  img{position:absolute;left:50%;top:470px;width:780px;transform:translateX(-50%);border-radius:48px;box-shadow:0 30px 70px rgba(0,0,0,.6);border:10px solid #0d0a08}
+</style></head><body>
+<h1 id="t"></h1><p id="s"></p><img id="i">
+<script>const q=new URLSearchParams(location.search);t.textContent=q.get('t');s.textContent=q.get('s');i.src='../play/'+q.get('img');</script>
+</body></html>

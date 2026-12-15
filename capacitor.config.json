@@ -2,10 +2,25 @@
   "appId": "com.liveformstudios.backgammon",
   "appName": "Backgammon",
   "webDir": "www",
-  "server": { "androidScheme": "https" },
-  "ios": { "contentInset": "never", "backgroundColor": "#1b1410", "preferredContentMode": "mobile" },
-  "android": { "backgroundColor": "#1b1410", "allowMixedContent": false },
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1b1410",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "backgroundColor": "#1b1410",
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 800, "launchAutoHide": true, "backgroundColor": "#1b1410", "showSpinner": false }
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "launchAutoHide": true,
+      "backgroundColor": "#1b1410",
+      "showSpinner": false
+    }
   }
 }

@@ -1,12 +1,15 @@
 # Store listing copy
 
-Everything below is ready to paste into App Store Connect / Google Play Console. Adjust the name if it
-is taken (App Store names must be unique; "Backgammon" alone almost certainly is).
+Everything below is ready to paste into Google Play Console / App Store Connect.
 
-## Name options
-- **Backgammon Kingdom** (recommended — ties in with the in-game "kingdom" lines)
-- Backgammon: Play Anywhere
-- Backgammon — Bot, Friends & Offline
+**Positioning:** play your friends, online by room code, or offline phone to phone over Bluetooth,
+even on a plane. (Once the iPhone build passes its two-phone test, lead with "offline across iPhone and
+Android": no rival found does that.)
+
+## Store name (both stores, ≤30 chars)
+**Backgammon: Offline & Friends** (29). Chosen for search: top results start with "Backgammon" and one
+distinguishing word, "offline" is the most-used qualifier among rival titles, and "friends" names our
+offer. Home-screen label stays "Backgammon".
 
 Publisher / developer: **Liveform Studios** (same Apple and Google accounts as Liveform)
 Bundle / package id: `com.liveformstudios.backgammon` (fixed for good once uploaded)
@@ -16,10 +19,10 @@ Copyright (App Store): © 2026 Liveform Studios
 Category: Games › Board (secondary: Games › Strategy). Age rating: 4+ / Everyone. Price: Free.
 
 ## Subtitle (App Store, ≤30 chars)
-Play anywhere — even offline
+Play friends, even on a plane
 
 ## Short description (Google Play, ≤80 chars)
-Full-rules backgammon: bot, same phone, online rooms, or two phones with no internet.
+Play friends offline over Bluetooth, online by room code, or the bot. Free.
 
 ## Promotional text (App Store, ≤170 chars)
 Real backgammon with the doubling cube and match play. Beat the bot, pass the phone, play online with a room code, or play the phone next to you on a plane over Bluetooth.
@@ -61,6 +64,10 @@ App Store "App Privacy" questionnaire: **Data Not Collected** (no data is collec
 Google Play "Data safety": No data collected, no data shared. (The app asks for the Android "Nearby devices"
 permission to play over Bluetooth; it is declared as not used for location.) App does not use encryption for
 anything other than standard network transport plus encrypting messages between players.
+
+## Graphics
+- Google Play: `store/play/icon-512.png`, `store/play/feature-graphic-1024x500.png` (source:
+  `store/src/feature-graphic.html`), phone screenshots in `store/play/phone-*.png` (1080×1920).
 
 ## Screenshots to take (see RELEASE.md for sizes)
 1. Board mid-game, portrait, legal moves highlighted (Settings › Highlight legal moves on)

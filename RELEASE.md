@@ -25,12 +25,13 @@ upload, so do not change it.
 - [ ] Enrol **Liveform Studios** in the Apple Developer Program (US$99/year,
       https://developer.apple.com/programs/enroll/). One account for Liveform and Backgammon. Enrolling as an
       organisation needs a D-U-N-S number; as an individual the seller name is your own name.
-- [ ] Create the **Google Play Console** account for Liveform Studios (US$25 once,
-      https://play.google.com/console/signup). One account for Liveform and Backgammon.
-- [ ] Install Xcode (App Store) and Android Studio on the Mac.
-- [ ] Create the Android upload keystore and keep it and its password safe (step 4 below).
+- [ ] Google Play: a **personal** Play Console account now and an **organisation** one for Liveform Studios
+      once the D-U-N-S number arrives (US$25 each, once). Steps in "Android — Google Play" below.
+- [ ] Create the Android upload key and `android/keystore.properties` (step B below).
 - [ ] Make sure mail to hello@liveformstudios.com reaches you: it is the support and privacy contact.
-- [ ] Pick the store name (see `store/STORE_LISTING.md`), take screenshots, fill in both listings, submit.
+- [ ] Request a free **D-U-N-S number** for Liveform Studios (needed by both organisation accounts).
+- [ ] Find **12 testers** with Android phones for the 14-day closed test on the personal account.
+- [ ] Fill in the listings (name chosen: **Backgammon: Offline & Friends**; text and graphics are ready), submit.
 - [ ] Turn off GitHub Pages for the old address (https://noahbambi1.github.io/backgammon/) when you are
       happy with the new one (repo *Settings › Pages*). Installed web copies from the old address keep
       working offline but no longer update.
@@ -80,30 +81,86 @@ Guideline risks to know about: Apple's 4.2 ("minimum functionality") sometimes f
 wrappers — this app has offline play, a real AI opponent, camera-based pairing and native permissions,
 which is normally enough. If they ask, point to those features.
 
-## Android — Google Play
+## Android — Google Play (first launch)
 
-1. Install **Android Studio** (https://developer.android.com/studio); let it install the SDK + JDK.
-2. In this folder: `npm run sync`, then `npx cap open android` (or open the `android/` folder in Studio).
-3. Let Gradle sync. Run ▶ on a connected phone (USB debugging on) or an emulator to check it.
-4. Create your **upload keystore** once — keep it and its password forever, Play cannot recover it:
-   *Build › Generate Signed Bundle / APK › Android App Bundle › Create new…* — or in a terminal:
-   ```
-   keytool -genkeypair -v -keystore backgammon-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
-   ```
-   Store it **outside** the repo (or rely on `.gitignore`, which already ignores `*.jks` in `android/`).
-5. *Build › Generate Signed Bundle* → choose the keystore → **release** → produces
-   `android/app/release/app-release.aab`.
-6. **Play Console** (https://play.google.com/console): *Create app* → name, Game, Free. Complete the
-   *Dashboard* checklist: privacy policy URL (https://backgammon.liveformstudios.com/privacy), app access (no login), ads (no), content rating
-   questionnaire (Board game, no violence → Everyone), target audience, **Data safety** (no data
-   collected/shared), store listing text + graphics: 512×512 icon (`assets/icon.png` — Play wants it
-   without rounded corners, which ours is), 1024×500 feature graphic (make one from the board), phone
-   screenshots (at least 2, 16:9 or 9:16).
-7. *Testing › Internal testing* → create release → upload the `.aab` → add your and Natasha's Google
-   accounts as testers → you get an install link within minutes.
-8. When happy: *Production › Create release* → upload the same `.aab` → roll out. First review typically
-   1–3 days (new developer accounts may require 12+ testers for 14 days on a closed test first — Play
-   introduced this for personal accounts in 2023; the console tells you if it applies).
+Plan (Noah, 15 Dec 2026): **two Play accounts**. A *personal* one now, to get testing going, and an
+*organisation* one for Liveform Studios for the long term. When the D-U-N-S number arrives, the app moves
+to the organisation account with Google's app transfer (same app id, players keep it, ratings and
+installs move too: https://support.google.com/googleplay/android-developer/answer/6230247). A personal
+account must run a **closed test with at least 12 testers for 14 days** before it can apply for public
+release; an organisation account does not.
+
+Already done in the repo: targets Android 16 (API 36, required for new apps since Aug 2026), version
+1.0.0 (versionCode 1), release signing read from `android/keystore.properties`, edge-to-edge handled,
+store graphics in `store/play/`, all text in `store/STORE_LISTING.md`.
+
+### A. Accounts (Noah; each US$25 once)
+1. **Personal:** https://play.google.com/console/signup → *Yourself*. Identity check with ID, plus a
+   phone and an Android device to verify. Developer name shown in Play: e.g. "Liveform Studios" is fine
+   on a personal account (Play also shows your legal name in the app's *About the developer*).
+2. **Organisation:** request a free D-U-N-S number for Liveform Studios first
+   (https://www.dnb.com/duns/get-a-duns.html, days to weeks), then sign up again → *An organisation*.
+   Apple needs the same D-U-N-S for an organisation developer account, so request it once for both.
+
+### B. Upload key (Noah; once, ever)
+Run in your own Terminal. It asks for a password: pick one, store it in your password manager. If the key
+or password is lost, Play support can reset the upload key, but it takes days.
+```bash
+mkdir -p ~/keys && keytool -genkeypair -v -keystore ~/keys/backgammon-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+Then create `android/keystore.properties` (git-ignored, never committed) with your own editor:
+```
+storeFile=/Users/noahbamberger/keys/backgammon-upload.jks
+storePassword=<the password>
+keyAlias=upload
+keyPassword=<the password>
+```
+Back the `.jks` file up somewhere safe (not in git).
+
+### C. Build the bundle (anyone with the key file on this Mac)
+```bash
+cd ~/Development/backgammon && npm run sync && cd android && ./gradlew bundleRelease
+```
+Result: `android/app/build/outputs/bundle/release/app-release.aab`.
+
+### D. Play Console (Noah)
+1. *Create app* → name **Backgammon: Offline & Friends**, default language English (UK or US), **Game**,
+   **Free**. Accept the declarations (yours to accept).
+2. *Set up your app* checklist:
+   - Privacy policy: https://backgammon.liveformstudios.com/privacy
+   - App access: all functionality available without special access.
+   - Ads: **No ads**.
+   - Content rating: questionnaire → category Game, all answers No (no violence, gambling with real
+     money: No; the dice are not gambling) → expect **Everyone / PEGI 3**.
+   - Target audience: 13+ is simplest (choosing under-13 brings Families policy reviews).
+   - Data safety: **No data collected, no data shared**. Encryption in transit: yes. Account deletion:
+     not applicable (no accounts).
+   - Government app: No. Financial features: None. Health: No. News: No.
+3. *Store listing*: name, short description and full description from `store/STORE_LISTING.md`;
+   icon `store/play/icon-512.png`; feature graphic `store/play/feature-graphic-1024x500.png`; phone
+   screenshots `store/play/phone-*.png`; category **Board**; tags Board, Strategy; contact e-mail
+   hello@liveformstudios.com; website https://backgammon.liveformstudios.com.
+4. *Testing › Internal testing* → create release → upload the `.aab` (let Google manage the app signing
+   key, the default) → add your own Google account → install from the link on your Android phone and run
+   the Nearby test below with a second phone.
+5. *Testing › Closed testing* → create a track, upload the same `.aab`, add **at least 12 testers**
+   (Google accounts in an e-mail list or Google Group) who opt in from the link and keep the app for
+   **14 days**. Ask them to actually play: Google asks how testing went when you apply.
+6. After 14 days: *Dashboard › Apply for production* → answer the questions → when approved,
+   *Production › Create release* → same `.aab` (or a newer one) → roll out. Review usually 1–7 days.
+7. When the organisation account exists: Play Console *Transfer apps* form
+   (https://play.google.com/console/developers/app-transfer) to move Backgammon across. Both accounts
+   must be fully verified first.
+
+## Making money (Noah's plan, 15 Dec 2026)
+
+1. **Launch free, no ads.** The Data safety form says "no data collected", and the privacy policy matches.
+2. **At about 100 downloads, add ads plus a one-time "Remove ads" purchase.** That update needs:
+   - an AdMob account (Noah's; terms are his to accept) and a consent prompt for the EU/UK (Google's UMP);
+   - Play Billing for the purchase, plus a Google payments merchant profile with Noah's bank details
+     (Noah enters those; the same applies to Apple's Paid Apps agreement);
+   - a rewritten privacy policy and Data safety form, because ads collect device identifiers;
+   - ads never shown during a Nearby game, and never more than one between games.
 
 ## Known risk: online play uses free public relays
 

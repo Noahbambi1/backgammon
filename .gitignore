@@ -17,3 +17,5 @@ ios/App/App.xcodeproj/xcuserdata/
 ios/DerivedData/
 dist/
 .wrangler/
+*.jks
+*.keystore
