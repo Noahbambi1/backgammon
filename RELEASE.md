@@ -28,7 +28,7 @@ upload, so do not change it.
 - [ ] Google Play: a **personal** Play Console account now and an **organisation** one for Liveform Studios
       once the D-U-N-S number arrives (US$25 each, once). Steps in "Android — Google Play" below.
 - [ ] Create the Android upload key and `android/keystore.properties` (step B below).
-- [ ] Make sure mail to hello@liveformstudios.com reaches you: it is the support and privacy contact.
+- [x] hello@liveformstudios.com forwards to Noah (Cloudflare Email Routing, set up 15 Dec 2026).
 - [ ] Request a free **D-U-N-S number** for Liveform Studios (needed by both organisation accounts).
 - [ ] Find **12 testers** with Android phones for the 14-day closed test on the personal account.
 - [ ] Fill in the listings (name chosen: **Backgammon: Offline & Friends**; text and graphics are ready), submit.
@@ -101,6 +101,16 @@ store graphics in `store/play/`, all text in `store/STORE_LISTING.md`.
 2. **Organisation:** request a free D-U-N-S number for Liveform Studios first
    (https://www.dnb.com/duns/get-a-duns.html, days to weeks), then sign up again → *An organisation*.
    Apple needs the same D-U-N-S for an organisation developer account, so request it once for both.
+
+**Status, 15 Dec 2026:** the personal account exists (developer name "Liveform Studios", South Africa). *Create
+app* is locked until Noah verifies his ID (Google: a few days), declares trader status, signs in to the Play
+Console app on a real Android phone, and then verifies his phone number.
+
+**Privacy before earning money:** declaring as a *trader*, or earning from a personal account, shows the
+owner's legal address publicly (a trader's phone number too). Income you *intend* to earn counts towards
+being a trader. Google says an account that does not distribute in the EEA or UK can declare non-trader;
+the declaration can be changed later (https://support.google.com/googleplay/android-developer/answer/17594752).
+Settle this before adding ads or purchases.
 
 ### B. Upload key (Noah; once, ever)
 Run in your own Terminal. It asks for a password: pick one, store it in your password manager. If the key
