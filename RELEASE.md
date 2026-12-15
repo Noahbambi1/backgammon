@@ -108,7 +108,8 @@ Console app on a real Android phone, and then verifies his phone number.
 
 **Trader status: declared as a trader, 15 Dec 2026** (Noah's choice), so all countries are open. The public
 developer profile shows the legal name, address, phone number and hello@liveformstudios.com. Each app also
-needs its own trader status, and a Terms of Service link where applicable, on Play Console's *App content* page.
+needs its own trader status, and a Terms of Service link where applicable, on Play Console's *App content* page:
+use https://backgammon.liveformstudios.com/terms. Update the terms before adding ads or purchases.
 
 ### B. Upload key (Noah; once, ever)
 Run in your own Terminal. It asks for a password: pick one, store it in your password manager. If the key

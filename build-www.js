@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const web = process.argv.includes('--web');
 const root = __dirname, out = path.join(root, web ? 'dist' : 'www');
-const include = ['index.html', 'manifest.webmanifest', 'version.json', 'privacy.html', 'css', 'js', 'vendor', 'icons'];
+const include = ['index.html', 'manifest.webmanifest', 'version.json', 'privacy.html', 'terms.html', 'css', 'js', 'vendor', 'icons'];
 if (web) include.push('sw.js', '_headers');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
 for (const item of include) {

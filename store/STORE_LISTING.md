@@ -15,6 +15,7 @@ Publisher / developer: **Liveform Studios** (same Apple and Google accounts as L
 Bundle / package id: `com.liveformstudios.backgammon` (fixed for good once uploaded)
 Website / support URL: https://backgammon.liveformstudios.com
 Support e-mail: hello@liveformstudios.com
+Terms of service: https://backgammon.liveformstudios.com/terms
 Copyright (App Store): © 2026 Liveform Studios
 Category: Games › Board (secondary: Games › Strategy). Age rating: 4+ / Everyone. Price: Free.
 
