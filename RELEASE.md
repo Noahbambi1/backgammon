@@ -118,12 +118,10 @@ or password is lost, Play support can reset the upload key, but it takes days.
 ```bash
 mkdir -p ~/keys && keytool -genkeypair -v -keystore ~/keys/backgammon-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
-Then create `android/keystore.properties` (git-ignored, never committed) with your own editor:
-```
-storeFile=/Users/noahbamberger/keys/backgammon-upload.jks
-storePassword=<the password>
-keyAlias=upload
-keyPassword=<the password>
+The key was made on 15 Dec 2026 and lives at `~/keys/backgammon-upload.jks`. Then run this in your own Terminal. It
+asks for the password, checks it, and writes `android/keystore.properties` (git-ignored, readable only by you):
+```bash
+~/Development/backgammon/android/setup-signing.sh
 ```
 Back the `.jks` file up somewhere safe (not in git).
 
