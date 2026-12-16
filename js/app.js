@@ -242,7 +242,7 @@
       el.classList.toggle('active', g.turn === side && g.phase !== 'over');
     }
     const narrow = window.innerWidth < 480;
-    $('sb-mid').textContent = m.target ? 'match to ' + m.target + (m.crawfordGame ? ' · Crawford' : '') : 'money game';
+    $('sb-mid').textContent = m.target ? 'match to ' + m.target + (m.crawfordGame ? ' · Crawford' : '') : 'unlimited';
     const cube = $('cube');
     cube.classList.toggle('hidden', !m.cubeEnabled);
     cube.textContent = g.cube.value === 1 ? '64' : g.cube.value;
