@@ -103,8 +103,11 @@ store graphics in `store/play/`, all text in `store/STORE_LISTING.md`.
    Apple needs the same D-U-N-S for an organisation developer account, so request it once for both.
 
 **Status, 15 Dec 2026:** the personal account exists (developer name "Liveform Studios", South Africa). *Create
-app* was unlocked on 16 Dec 2026, and the app now exists in Play Console. Steps D1 and D2 are done and the
-listing text is saved as a draft. Still to do: graphics, the `.aab`, testers. Nothing has been sent for review.
+app* was unlocked on 16 Dec 2026, and the app now exists in Play Console. Steps D1 to D4 are done:
+version 1.0.0 (versionCode 1) is on internal testing with one tester, Noah's own account. Join link:
+https://play.google.com/apps/internaltest/4699624726057047977. Noah chose no AI label for the store pictures.
+Still to do: the two-phone Bluetooth test, then closed testing with 12 testers (D5). Nothing has been sent for
+review. The source is now 1.0.1 (versionCode 2) and has not been uploaded.
 
 **Trader status: declared as a trader, 15 Dec 2026** (Noah's choice), so all countries are open. The public
 developer profile shows the legal name, address, phone number and hello@liveformstudios.com. Each app also
