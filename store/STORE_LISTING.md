@@ -23,7 +23,7 @@ Category: Games › Board (secondary: Games › Strategy). Age rating: 4+ / Ever
 Play friends, even on a plane
 
 ## Short description (Google Play, ≤80 chars)
-Play friends offline over Bluetooth, online by room code, or the bot. Free.
+Play friends offline over Bluetooth, online by room code, or take on the bot.
 
 ## Promotional text (App Store, ≤170 chars)
 Real backgammon with the doubling cube and match play. Beat the bot, pass the phone, play online with a room code, or play the phone next to you on a plane over Bluetooth.
@@ -41,7 +41,7 @@ PLAY ONLINE
 Create a room, share the six-letter code (or a link, or a QR code) and play a friend anywhere. No account, no sign-up, no ads.
 
 NEARBY — NO INTERNET
-On a plane? Turn on Bluetooth (it's allowed in flight mode). One phone hosts a table, the other taps it and you're playing: no internet, no hotspot, no codes. iPhone and Android play each other. Drop out of range for a moment and the game picks up where it was.
+On a plane? Turn on Bluetooth (it's allowed in flight mode). One phone hosts a table, the other taps it and you're playing: no internet, no hotspot, no codes. Drop out of range for a moment and the game picks up where it was.
 
 THE DETAILS
 • Tap to see legal moves or drag your checkers

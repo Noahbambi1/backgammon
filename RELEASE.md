@@ -103,8 +103,8 @@ store graphics in `store/play/`, all text in `store/STORE_LISTING.md`.
    Apple needs the same D-U-N-S for an organisation developer account, so request it once for both.
 
 **Status, 15 Dec 2026:** the personal account exists (developer name "Liveform Studios", South Africa). *Create
-app* is locked until Noah verifies his ID (Google: a few days), signs in to the Play
-Console app on a real Android phone, and then verifies his phone number.
+app* was unlocked on 16 Dec 2026, and the app now exists in Play Console. Steps D1 and D2 are done and the
+listing text is saved as a draft. Still to do: graphics, the `.aab`, testers. Nothing has been sent for review.
 
 **Trader status: declared as a trader, 15 Dec 2026** (Noah's choice), so all countries are open. The public
 developer profile shows the legal name, address, phone number and hello@liveformstudios.com. Each app also
@@ -135,17 +135,19 @@ Result: `android/app/build/outputs/bundle/release/app-release.aab`.
    **Free**. Accept the declarations (yours to accept).
 2. *Set up your app* checklist:
    - Privacy policy: https://backgammon.liveformstudios.com/privacy
-   - App access: all functionality available without special access.
+   - Sign in details (was "App access"): **Yes**, with notes for the reviewers: no login, and how to join a
+     room from a second device (Google counts QR codes and second-device steps).
    - Ads: **No ads**.
    - Content rating: questionnaire → category Game, all answers No (no violence, gambling with real
      money: No; the dice are not gambling) → expect **Everyone / PEGI 3**.
-   - Target audience: 13+ is simplest (choosing under-13 brings Families policy reviews).
+   - Target audience: **13 and over**. Under-13 needs a signed statement of compliance with children's
+     privacy laws, and online play exposes names and IP addresses to relays we don't control.
    - Data safety: **No data collected, no data shared**. Encryption in transit: yes. Account deletion:
      not applicable (no accounts).
    - Government app: No. Financial features: None. Health: No. News: No.
 3. *Store listing*: name, short description and full description from `store/STORE_LISTING.md`;
    icon `store/play/icon-512.png`; feature graphic `store/play/feature-graphic-1024x500.png`; phone
-   screenshots `store/play/phone-*.png`; category **Board**; tags Board, Strategy; contact e-mail
+   screenshots `store/play/phone-*.png`; category **Board**; tags Abstract strategy, Board, Dice; contact e-mail
    hello@liveformstudios.com; website https://backgammon.liveformstudios.com.
 4. *Testing › Internal testing* → create release → upload the `.aab` (let Google manage the app signing
    key, the default) → add your own Google account → install from the link on your Android phone and run
